@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * OnePlus 7T (18865, HD1901). UNTESTED bring-up draft.
+ * Values come from the hotdogb nodes in the 4.14 tree. Every block that is
+ * unverified and could move current, motors or firmware is disabled.
+ */
+
+/dts-v1/;
+
+#include "sm8150-oneplus-7-series.dtsi"
+#include "sm8150-oneplus-guacamoleb-modem.dtsi"
+#include "sm8150-oneplus-guacamoleb-input.dtsi"
+#include "sm8150-oneplus-guacamole-display.dtsi"
+
+/ {
+	model = "OnePlus 7T";
+	compatible = "oneplus,hotdogb", "oneplus,sm8150", "qcom,sm8150";
+
+	qcom,msm-id = <361 0x20000>, <361 0x10000>, <339 0x20000>, <339 0x10000>;
+	qcom,board-id = <0 0>;
+};
+
+&i2c1 {
+	status = "disabled";
+};
+
+/* No pop-up camera on this phone; the driver would drive motor pins. */
+&{/vendor/motor_pl} {
+	status = "disabled";
+};
+
+/* This driver can rewrite the charger MCU firmware. Keep it off. */
+&dash_mcu {
+	status = "disabled";
+	reset-gpios = <&tlmm 134 GPIO_ACTIVE_HIGH>;
+};
+
+&framebuffer0 {
+	reg = <0 0x9c000000 0 (1080 * 2400 * 4)>;
+	width = <1080>;
+	height = <2400>;
+	stride = <(1080 * 4)>;
+};
+
+&guacamole_panel {
+	compatible = "samsung,sofef03f-m-oneplus-7t";
+};
+
+&touch_reset_state {
+	pins = "gpio80";
+};
+
+&touchscreen {
+	reset-gpios = <&tlmm 80 GPIO_ACTIVE_LOW>;
+	/* Do not load the OnePlus 7 image into this controller. */
+	/delete-property/ firmware-name;
+
+	rmi4-f12@12 {
+		syna,clip-y-high = <2399>;
+		touchscreen-size-y = <2400>;
+	};
+};
+
+&slider_down {
+	interrupts-extended = <&tlmm 36 IRQ_TYPE_EDGE_FALLING>;
+};
+
+&slider_up {
+	interrupts-extended = <&tlmm 10 IRQ_TYPE_EDGE_FALLING>;
+};
+
+&alert_slider_state {
+	pins = "gpio10", "gpio36";
+};
+
+&dash_mcu_default {
+	control-pins {
+		pins = "gpio92", "gpio93", "gpio134";
+	};
+};
+
+&rf_cable {
+	status = "disabled";
+};

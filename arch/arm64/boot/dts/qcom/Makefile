@@ -4,6 +4,8 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-oneplus-guacamole.dtb
 DTC_FLAGS_sm8150-oneplus-guacamole += -@
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-oneplus-guacamoleb.dtb
 DTC_FLAGS_sm8150-oneplus-guacamoleb += -@
+dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-oneplus-hotdogb.dtb
+DTC_FLAGS_sm8150-oneplus-hotdogb += -@
 else
 dtb-$(CONFIG_ARCH_QCOM)	+= apq8016-sbc.dtb
 
@@ -370,6 +372,8 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-oneplus-guacamole.dtb
 DTC_FLAGS_sm8150-oneplus-guacamole += -@
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-oneplus-guacamoleb.dtb
 DTC_FLAGS_sm8150-oneplus-guacamoleb += -@
+dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-oneplus-hotdogb.dtb
+DTC_FLAGS_sm8150-oneplus-hotdogb += -@
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-sony-xperia-kumano-bahamut.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8150-sony-xperia-kumano-griffin.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sm8250-hdk.dtb
