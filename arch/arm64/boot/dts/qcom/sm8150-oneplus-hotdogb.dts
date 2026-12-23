@@ -17,7 +17,10 @@
 	compatible = "oneplus,hotdogb", "oneplus,sm8150", "qcom,sm8150";
 
 	qcom,msm-id = <361 0x20000>, <361 0x10000>, <339 0x20000>, <339 0x10000>;
-	qcom,board-id = <0 0>;
+	/* This phone's bootloader also selects the DTB by the two oplus properties. */
+	qcom,board-id = <8 0>;
+	oplus,dtsi_no = <18865>;
+	oplus,pcb_range = <0 55>;
 	oem,project-id = <18865>;
 
 	/* The bootloader replaces model and compatible with overlay values. */
@@ -96,5 +99,38 @@
 };
 
 &rf_cable {
+	status = "disabled";
+};
+
+/* Android 17 mounts from the ramdisk fstab, which also covers super. */
+&{/firmware/android} {
+	/delete-node/ fstab;
+};
+
+/*
+ * The nodes below still describe OnePlus 7 parts. Keep them off so that no
+ * wrong pin or supply is driven until each one is checked on the 7T.
+ */
+&cci0 {
+	status = "disabled";
+};
+
+&cci1 {
+	status = "disabled";
+};
+
+&camss {
+	status = "disabled";
+};
+
+&i2c4 {
+	status = "disabled";
+};
+
+&{/goodix_fp} {
+	status = "disabled";
+};
+
+&{/aboard} {
 	status = "disabled";
 };

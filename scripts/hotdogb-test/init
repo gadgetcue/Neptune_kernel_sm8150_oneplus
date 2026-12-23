@@ -1,0 +1,51 @@
+#!/bin/busybox sh
+# OnePlus 7T first-boot check. Mounts no storage and restarts by itself.
+B=/bin/busybox
+$B mount -t proc proc /proc
+$B mount -t sysfs sysfs /sys
+$B mount -t devtmpfs devtmpfs /dev
+$B mount -t configfs configfs /config
+$B --install -s /bin
+export PATH=/bin
+( sleep 180; echo "7T-TEST: time is up, restarting" > /dev/kmsg; sleep 1; reboot -f ) &
+echo "7T-TEST: init started" > /dev/kmsg
+
+for b in /sys/class/backlight/*; do
+	[ -e "$b/brightness" ] && echo 400 > "$b/brightness"
+done
+
+G=/config/usb_gadget/g1
+mkdir -p $G/strings/0x409 $G/configs/c.1/strings/0x409 $G/functions/acm.usb0
+echo 0x1d6b > $G/idVendor
+echo 0x0104 > $G/idProduct
+echo 7T-TEST > $G/strings/0x409/serialnumber
+echo Neptune > $G/strings/0x409/manufacturer
+echo "7T kernel test" > $G/strings/0x409/product
+echo acm > $G/configs/c.1/strings/0x409/configuration
+ln -s $G/functions/acm.usb0 $G/configs/c.1/
+n=0
+while [ $n -lt 30 ]; do
+	udc=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+	[ -n "$udc" ] && echo "$udc" > $G/UDC && break
+	n=$((n + 1)); sleep 1
+done
+echo "7T-TEST: usb controller '${udc}'" > /dev/kmsg
+
+report() {
+	echo "7T-TEST model: $(cat /proc/device-tree/model)"
+	echo "7T-TEST sink left: $(ls /proc/device-tree | grep -c neptune-overlay-sink)"
+	for d in /sys/class/drm/card*-*; do echo "7T-TEST $d $(cat $d/status) $(head -n 1 $d/modes)"; done
+	for p in /sys/class/power_supply/*; do echo "7T-TEST $p $(cat $p/capacity $p/voltage_now $p/current_now $p/temp 2>/dev/null | tr '\n' ' ')"; done
+	echo "7T-TEST input: $(grep Name /proc/bus/input/devices | tr '\n' ';')"
+	echo "7T-TEST disks: $(ls /sys/block | tr '\n' ' ')"
+}
+sleep 5
+report 2>&1 | while read -r line; do echo "$line" > /dev/kmsg; done
+
+while :; do
+	if [ -c /dev/ttyGS0 ]; then
+		dmesg > /dev/ttyGS0
+		setsid cttyhack sh < /dev/ttyGS0 > /dev/ttyGS0 2>&1
+	fi
+	sleep 2
+done
