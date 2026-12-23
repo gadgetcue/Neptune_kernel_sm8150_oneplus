@@ -18,6 +18,11 @@
 
 	qcom,msm-id = <361 0x20000>, <361 0x10000>, <339 0x20000>, <339 0x10000>;
 	qcom,board-id = <0 0>;
+	oem,project-id = <18865>;
+
+	/* The bootloader replaces model and compatible with overlay values. */
+	neptune,native-compatible = "oneplus,hotdogb", "oneplus,sm8150", "qcom,sm8150";
+	neptune,native-model = "OnePlus 7T";
 };
 
 &i2c1 {

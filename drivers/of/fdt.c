@@ -1290,6 +1290,41 @@ static void *__init copy_device_tree(void *fdt)
 	return dt;
 }
 
+/*
+ * An older bootloader may merge a vendor overlay written for another kernel.
+ * The boot DTB routes that overlay to one sink node. Drop the sink before any
+ * driver can see it, and restore the root identity that the merge replaced.
+ */
+static void __init of_drop_vendor_overlay_sink(void)
+{
+	static const char * const names[][2] = {
+		{ "neptune,native-compatible", "compatible" },
+		{ "neptune,native-model", "model" },
+	};
+	struct device_node **link;
+	struct property *from, *to;
+	int i;
+
+	if (!of_root)
+		return;
+
+	for (link = &of_root->child; *link; link = &(*link)->sibling) {
+		if (of_node_name_eq(*link, "neptune-overlay-sink")) {
+			*link = (*link)->sibling;
+			break;
+		}
+	}
+
+	for (i = 0; i < ARRAY_SIZE(names); i++) {
+		from = of_find_property(of_root, names[i][0], NULL);
+		to = of_find_property(of_root, names[i][1], NULL);
+		if (from && to) {
+			to->value = from->value;
+			to->length = from->length;
+		}
+	}
+}
+
 /**
  * unflatten_device_tree - create tree of device_nodes from flat blob
  *
@@ -1320,6 +1355,7 @@ void __init unflatten_device_tree(void)
 
 	__unflatten_device_tree(fdt, NULL, &of_root,
 				early_init_dt_alloc_memory_arch, false);
+	of_drop_vendor_overlay_sink();
 
 	/* Get pointer to "/chosen" and "/aliases" nodes for use everywhere */
 	of_alias_scan(early_init_dt_alloc_memory_arch);
