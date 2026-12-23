@@ -35,7 +35,7 @@ def main():
         digest.update(part + struct.pack("<I", len(part)))
     # Addresses match the boot.img that this phone already starts from.
     header = struct.pack("<8s10I", b"ANDROID!", len(kernel), 0x8000, len(ramdisk), 0x01000000,
-                         0, 0, 0x100, PAGE, 2, 0)
+                         0, 0, 0x100, PAGE, 2, 0x220001AA)
     header += struct.pack("<16s512s32s1024s", b"7t-test", args.cmdline.encode(),
                           digest.digest(), b"")
     header += struct.pack("<IQIIQ", 0, 0, 1660, len(dtb), 0x01F00000)
