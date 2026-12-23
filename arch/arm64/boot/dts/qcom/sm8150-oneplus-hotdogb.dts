@@ -35,6 +35,17 @@
 	reset-gpios = <&tlmm 134 GPIO_ACTIVE_HIGH>;
 };
 
+/*
+ * Bring-up limits, well below the stock 7T values (4435 mV). The 1 A cap is
+ * under every stock temperature limit from 5 C up, and charging stops below 5 C.
+ */
+&guacamole_battery {
+	alert-celsius = <5 45>;
+	charge-full-design-microamp-hours = <3800000>;
+	constant-charge-current-max-microamp = <1000000>;
+	constant-charge-voltage-max-microvolt = <4350000>;
+};
+
 &framebuffer0 {
 	reg = <0 0x9c000000 0 (1080 * 2400 * 4)>;
 	width = <1080>;
